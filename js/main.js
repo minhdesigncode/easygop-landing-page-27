@@ -95,10 +95,4 @@ moving.className = 'moving';
 box.append(moving);
 moving.append(track);
 for (let i = 1; i < 8; i++) { const t = track.cloneNode(true); t.setAttribute('aria-hidden', 'true'); moving.append(t); }
-const pause = $('#pause');
-pause.addEventListener('click', () => {
-  const p = box.classList.toggle('paused');
-  pause.setAttribute('aria-pressed', p);
-  pause.textContent = p ? 'Play' : 'Pause';
-});
 }
