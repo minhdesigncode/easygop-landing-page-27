@@ -36,7 +36,7 @@ nav{display:flex;gap:32px;font:600 14px/1.4 Inter,sans-serif;color:var(--heading
 /* hero tiles: shape on the front, keyword on the back */
 .kv{position:relative;display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);aspect-ratio:1;container-type:inline-size;background:var(--ink);overflow:hidden}
 .tile{position:relative;perspective:900px;cursor:pointer}.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
-.flip>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.flip>span{display:flex;align-items:flex-end;padding:2.4cqw;font:600 3.7cqw/1.15 "Wix Madefor Display",system-ui,sans-serif;transform:rotateY(180deg)}
+.flip>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}.flip>span{display:flex;align-items:flex-end;padding:2.4cqw;font:600 3.7cqw/1.15 "Wix Madefor Display",system-ui,sans-serif;color:#fff;transform:rotateY(180deg)}
 .flip>img{object-fit:cover;transform:rotateY(180deg)}.tile.wide .flip>span{font-size:5.6cqw}.tile.wide .flip>span,.tile.wide .flip>img{transform:rotateX(180deg)}.tile.on .flip{transform:rotateY(180deg)}.tile.wide.on .flip{transform:rotateX(180deg)}
 @media(hover:hover){.tile:hover{z-index:1}.tile:hover .flip{transform:rotateY(180deg)}.tile.wide:hover .flip{transform:rotateX(180deg)}}
 /* map */

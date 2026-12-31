@@ -31,30 +31,37 @@ if (timeline) {
   seen.observe(timeline.querySelector('ol'));
 }
 
-// Hero tiles: turn a few tiles once as a hint, then respond to hover, or to taps on touch screens
+// Hero tiles: flip by themselves in turn while on screen. Mouse over holds them; a tap holds the tapped tile for a while.
 const kv = $('#kv');
 if (kv) {
-  const values = [...kv.querySelectorAll('[data-value]')];
+  const tiles = [...kv.querySelectorAll('.tile')];
+  const order = [0, 6, 5, 1, 9, 4, 2, 10, 8, 3, 7]; // keyword and photo by turns, never two neighbours in a row
+  const STEP = 1400, OPEN = 2; // ms between flips, tiles open at once
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let timers = [];
-  const stopHint = () => { timers.forEach(clearTimeout); timers = []; values.forEach((t) => t.classList.remove('on')); };
-  if (!calm) {
-    const hint = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      hint.disconnect();
-      values.forEach((t, i) => {
-        timers.push(setTimeout(() => t.classList.add('on'), 900 + i * 550), setTimeout(() => t.classList.remove('on'), 2900 + i * 550));
-      });
-    }, { threshold: 0.4 });
-    hint.observe(kv);
-  }
-  kv.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && stopHint());
+  let timer, next = 0, open = [], seen = false, held = false;
+  const step = () => {
+    const t = tiles[order[next++ % order.length]];
+    t.classList.add('on');
+    open.push(t);
+    if (open.length > OPEN) open.shift().classList.remove('on');
+  };
+  const run = (wait) => {
+    clearTimeout(timer);
+    if (calm || !seen || held || document.hidden) return;
+    timer = setTimeout(() => { step(); run(STEP); }, wait);
+  };
+  const clear = () => { open = []; tiles.forEach((t) => t.classList.remove('on')); };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(900); }, { threshold: 0.3 }).observe(kv);
+  document.addEventListener('visibilitychange', () => run(900));
+  kv.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; clear(); run(); } });
+  kv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { held = false; run(900); } });
   kv.addEventListener('click', (e) => {
     const t = e.target.closest('.tile');
     if (!t || matchMedia('(hover:hover)').matches) return;
     const was = t.classList.contains('on');
-    stopHint();
-    t.classList.toggle('on', !was);
+    clear();
+    if (!was) { t.classList.add('on'); open = [t]; }
+    run(5000);
   });
 }
 
