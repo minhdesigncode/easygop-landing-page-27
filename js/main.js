@@ -15,10 +15,6 @@ const onScroll = () => header.classList.toggle('scrolled', scrollY > 4);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-// Values mosaic: reveal the tiles once
-const mosaic = $('#mosaic');
-if (mosaic) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { mosaic.classList.add('in'); o.disconnect(); } }, { threshold: 0.15 }).observe(mosaic);
-
 // Timeline: play once when it comes into view
 const timeline = $('.milestones');
 if (timeline) {
@@ -31,7 +27,7 @@ if (timeline) {
   seen.observe(timeline.querySelector('ol'));
 }
 
-// Hero tiles: flip by themselves in turn while on screen. Mouse over holds them; a tap holds the tapped tile for a while.
+// Values tiles on About: flip by themselves in turn while on screen. Mouse over holds them; a tap holds the tapped tile for a while.
 const kv = $('#kv');
 if (kv) {
   const tiles = [...kv.querySelectorAll('.tile')];

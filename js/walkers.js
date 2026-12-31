@@ -1,4 +1,4 @@
-// Mission section: people walk in from the edges, each leaving a coloured crayon line behind them.
+// Homepage hero: people walk in from the edges, each leaving a coloured crayon line behind them.
 (() => {
   const svg = document.querySelector('#walkers');
   if (!svg) return;
@@ -62,12 +62,43 @@
     ['backpack', 'violet', 'M-60 1240C-40 960 240 700 540 740', null],
     ['crutch', 'blue', 'M-500 800C-220 560 150 700 226 600C262 552 266 520 268 484', 'M-420 1000C-200 760 40 960 80 806'],
   ];
+  // Faint line drawing behind the people: sun, clouds, a hospital and a city street
+  const scene = (small) => {
+    let seed = 11;
+    const r = (a) => ((seed = (seed * 16807) % 2147483647) / 2147483647 - .5) * 2 * a, n = (v) => +v.toFixed(1);
+    const line = (a, b, c, d, w = 1.3) => `M${n(a + r(w))} ${n(b + r(w))}Q${n((a + c) / 2 + r(w * 1.6))} ${n((b + d) / 2 + r(w * 1.6))} ${n(c + r(w))} ${n(d + r(w))}`;
+    const rect = (x, y, w, h) => line(x, y + h, x, y) + line(x - 1, y, x + w + 1, y) + line(x + w, y, x + w, y + h);
+    const panes = (x, y, cols, rows, gx, gy, w = 7, h = 9) => { let d = ''; for (let i = 0; i < rows; i++) for (let k = 0; k < cols; k++) if (r(1) > -.75) d += `M${n(x + k * gx + r(.8))} ${n(y + i * gy + r(.8))}h${w}v${h}h${-w}z`; return d; };
+    const cross = (x, y, s) => `M${x - s} ${y - s * 3}h${s * 2}v${s * 2}h${s * 2}v${s * 2}h${-s * 2}v${s * 2}h${-s * 2}v${-s * 2}h${-s * 2}v${-s * 2}h${s * 2}z`;
+    // every drawing stands on y = 0 and grows upwards
+    const art = {
+      hospital: rect(0, -118, 92, 118) + rect(92, -78, 70, 78) + rect(-46, -64, 46, 64) + rect(26, -150, 40, 32) + cross(46, -134, 3.6) + panes(12, -104, 5, 4, 15, 20) + panes(104, -66, 4, 2, 14, 20) + panes(-38, -52, 3, 2, 13, 20) + line(34, 0, 34, -24) + line(34, -24, 58, -24) + line(58, -24, 58, 0) + line(46, -24, 46, 0) + line(24, -30, 68, -30),
+      tower: rect(0, -196, 56, 196) + line(28, -196, 28, -226) + panes(9, -184, 3, 9, 15, 20),
+      slab: rect(0, -138, 74, 138) + line(0, -128, 74, -128) + panes(10, -118, 4, 6, 15, 19, 8, 8),
+      stepped: rect(0, -112, 60, 112) + rect(10, -152, 40, 40) + rect(20, -176, 20, 24) + panes(9, -102, 3, 5, 17, 19) + panes(17, -144, 2, 2, 15, 17),
+      tubes: rect(0, -92, 32, 92) + rect(32, -116, 30, 116) + rect(62, -78, 34, 78) + panes(7, -82, 2, 2, 11, 26, 7, 12) + panes(39, -106, 2, 3, 10, 27, 6, 12) + panes(69, -68, 2, 2, 12, 26, 8, 11) + line(-3, -58, 34, -58) + line(32, -80, 65, -80) + line(60, -44, 99, -44) + rect(9, -20, 14, 20) + rect(40, -20, 14, 20) + rect(72, -20, 14, 20),
+      house: rect(0, -26, 48, 26) + line(-6, -25, 24, -47) + line(24, -47, 54, -25) + rect(19, -15, 10, 15) + panes(5, -20, 1, 1, 9, 9, 8, 8) + panes(35, -20, 1, 1, 9, 9, 8, 8),
+      tree: line(0, 0, 0, -20) + 'M-2-16C-16-14-19-28-10-33C-12-45 6-50 11-39C22-38 21-20 8-18C5-15 0-15-2-16Z',
+      palm: 'M0 0C3-20 1-38 6-56M6-56C-4-66-15-63-20-54M6-56C-2-70-12-74-20-70M6-56C6-70 12-77 21-76M6-56C15-66 26-63 29-53M6-56C14-58 21-52 22-44',
+      van: 'M0-6V-26C0-28 1-29 3-29H32C34-29 35-28 36-26L43-17H50C52-17 53-15 53-13V-6H48M38-6H16M6-6H0' + cross(17, -18, 2) + 'M37-25V-17H43M6-6a5 5 0 1 0 10 0a5 5 0 1 0-10 0M38-6a5 5 0 1 0 10 0a5 5 0 1 0-10 0',
+      cloud: 'M0 0C-14-1-13-16 1-16C4-31 26-32 31-20C40-28 55-20 51-9C62-9 62 1 52 1C36 2 14 1 0 0Z',
+      sun: 'M0-34C20-35 35-19 34 1C34 21 18 35-1 34C-21 34-35 18-34-1C-34-20-19-34 1-34' + [...Array(12)].map((_, i) => { const a = i * Math.PI / 6, k = 54 + (i % 2) * 9; return line(Math.cos(a) * 43, Math.sin(a) * 43, Math.cos(a) * k, Math.sin(a) * k, .9); }).join(''),
+    };
+    const put = small
+      ? [['sun', 252, 92, .56], ['cloud', 20, 34, .9], ['cloud', 318, 52, .8], ['tower', -14, 790, .42], ['tubes', 22, 790, .6], ['palm', 104, 790, .7], ['hospital', 150, 790, .55], ['tree', 262, 790, .8], ['slab', 284, 790, .55], ['stepped', 332, 790, .55], ['tower', 372, 790, .45]]
+      : [['sun', 728, 112, 1.15], ['cloud', 62, 122, 1.5], ['cloud', 1318, 128, 1.4], ['cloud', 1030, 66, .9], ['cloud', -260, 190, 1.4], ['cloud', 1610, 210, 1.4],
+        ['tower', -420, 650, 1], ['tubes', -340, 650, 1.1], ['slab', -210, 650, 1.1], ['palm', -108, 650, 1.1], ['stepped', -70, 650, 1.1], ['tower', 8, 650, 1.05], ['hospital', 118, 650, 1.2], ['van', 326, 650, 1], ['tree', 402, 650, 1.1], ['house', 436, 650, 1.05], ['palm', 512, 650, .95], ['house', 566, 650, .9], ['tree', 640, 650, .9], ['tree', 668, 650, .7], ['house', 700, 650, 1], ['tree', 782, 650, 1], ['house', 812, 650, .95], ['palm', 886, 650, 1], ['house', 930, 650, 1.05], ['tree', 1010, 650, 1.1],
+        ['tubes', 1050, 650, 1.15], ['slab', 1180, 650, 1.15], ['palm', 1286, 650, 1.1], ['stepped', 1326, 650, 1.15], ['tower', 1408, 650, 1], ['tubes', 1480, 650, 1.1], ['slab', 1600, 650, 1], ['tree', 1700, 650, 1.2], ['tower', 1730, 650, 1.1]];
+    const y = small ? 790 : 650, ground = small ? [[-300, 60], [74, 380], [392, 700]] : [[-560, 96], [112, 700], [716, 1300], [1312, 2000]];
+    return ground.map(([a, b]) => `<path stroke-width="1.5" d="${line(a, y, b, y, 1)}"/>`).join('') + put.map(([k, x, b, s]) => `<path transform="translate(${x} ${b}) scale(${s})" stroke-width="${n(1.5 / s)}" d="${art[k]}"/>`).join('');
+  };
+
   const SPEED = { wide: 330, narrow: 240 }; // units per second, figures walk at one pace
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, narrow = matchMedia('(max-width:1000px)');
 
   const COLORS = ['coral', 'violet', 'blue', 'green'];
-  svg.innerHTML = '<defs>' + COLORS.map((c) => `<pattern id="wax-${c}" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="var(--${c})"/><image href="assets/wax-grain.png" width="160" height="160"/></pattern><pattern id="dust-${c}" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="var(--${c})"/><image href="assets/wax-dust.png" width="160" height="160"/></pattern>`).join('') + '</defs><g></g><g></g>';
-  const [trailLayer, peopleLayer] = svg.querySelectorAll(':scope>g');
+  svg.innerHTML = '<defs>' + COLORS.map((c) => `<pattern id="wax-${c}" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="var(--${c})"/><image href="assets/wax-grain.png" width="160" height="160"/></pattern><pattern id="dust-${c}" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="var(--${c})"/><image href="assets/wax-dust.png" width="160" height="160"/></pattern>`).join('') + '</defs><g class="scene"></g><g></g><g class="people"></g>';
+  const [sceneLayer, trailLayer, peopleLayer] = svg.querySelectorAll(':scope>g');
   const add = (parent, name, attrs, html) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); if (html) n.innerHTML = html; parent.append(n); return n; };
 
   let people = [], frame, began;
@@ -93,6 +124,8 @@
     const small = narrow.matches;
     svg.setAttribute('viewBox', small ? '0 0 390 960' : '0 0 1440 800');
     trailLayer.innerHTML = peopleLayer.innerHTML = '';
+    sceneLayer.innerHTML = scene(small);
+    sceneLayer.querySelectorAll('path').forEach((n, i) => { n.setAttribute('pathLength', 1); n.style.transitionDelay = `${i * 45}ms`; });
     people = PEOPLE.filter((p) => !small || p[3]).map(([fig, color, wide, tight], i) => {
       const d = small ? tight : wide, w = small ? 7 : 11;
       const dust = add(trailLayer, 'path', { d, stroke: `url(#dust-${color})`, 'stroke-width': w + 3 }), path = add(trailLayer, 'path', { d, stroke: `url(#wax-${color})`, 'stroke-width': w });
@@ -117,13 +150,13 @@
   const reset = () => { cancelAnimationFrame(frame); began = undefined; people.forEach((p) => place(p, 0)); };
 
   build();
-  if (calm) finish(); else {
+  if (calm) { finish(); svg.classList.add('drawn'); } else {
     reset();
     let away = true; // play each time the section comes back into view after leaving it completely
     new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) { away = true; reset(); }
-      else if (away && e.intersectionRatio >= .3) { away = false; frame = requestAnimationFrame(show); }
+      if (!e.isIntersecting) { away = true; reset(); svg.classList.remove('drawn'); }
+      else if (away && e.intersectionRatio >= .3) { away = false; svg.classList.add('drawn'); frame = requestAnimationFrame(show); }
     }, { threshold: [0, .3] }).observe(svg);
   }
-  narrow.addEventListener('change', () => { build(); finish(); });
+  narrow.addEventListener('change', () => { build(); finish(); svg.classList.add('drawn'); });
 })();
