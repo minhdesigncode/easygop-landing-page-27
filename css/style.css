@@ -84,12 +84,14 @@ nav{display:flex;gap:32px;font:600 14px/1.4 Inter,sans-serif;color:var(--heading
 .split{display:grid;grid-template-columns:1fr 1fr;gap:96px;padding:var(--pad) 0}.split p+p{margin-top:16px}.mist{background:var(--mist)}
 .approach-cards{padding:var(--pad) 0 0}.approach-cards h2{max-width:680px}.approach-cards ul{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;margin-top:48px}.approach-cards svg{display:block;width:96px;height:96px;margin-bottom:24px}.approach-cards p{margin-top:8px}
 .head+ul{margin-top:0!important}
-/* homepage hero: people walking in */
-.gather{position:relative;display:grid;place-items:center;height:clamp(680px,100svh - 90px,800px);overflow:hidden}.gather-text p{text-wrap:balance}.gather-text .actions{justify-content:center}.gather-text{position:relative;width:min(620px,100% - 48px);display:grid;gap:24px;justify-items:center;text-align:center}
+/* homepage hero: people walking along a street */
+.gather{position:relative;display:grid;place-items:center;height:clamp(630px,100svh - 90px,800px);padding-bottom:clamp(76px,15vh,120px);overflow:hidden}.gather-text p{text-wrap:balance}.gather-text .actions{justify-content:center}.gather-text{position:relative;width:min(620px,100% - 48px);display:grid;gap:24px;justify-items:center;text-align:center}
 #walkers{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #walkers .scene{stroke:#cfcad6}#walkers .scene path{stroke-dasharray:1;stroke-dashoffset:1}#walkers.drawn .scene path{stroke-dashoffset:0;transition:stroke-dashoffset 2.2s ease-out}
-#walkers .people{fill:var(--mist);stroke:var(--ink);stroke-width:1.7}#walkers .ink{fill:var(--ink)}#walkers .bare{fill:var(--mist)}#walkers .line,#walkers .open{fill:none}#walkers .fold{fill:none;stroke:var(--mist);stroke-width:1.2}#walkers .line{stroke-width:2.2}#walkers .thin{fill:none;stroke-width:1.1}
-@media(max-width:1000px){.gather{height:960px}.gather-text{width:min(480px,100% - 48px)}}
+#walkers .cloud{fill:var(--mist)}
+#walkers .shadows *{fill:var(--wax);stroke:var(--wax);stroke-width:2}#walkers .shadows .open,#walkers .shadows .thin,#walkers .shadows .line{fill:none}
+#walkers .people{fill:var(--mist);stroke:var(--ink);stroke-width:1.7}#walkers .people .ink{fill:var(--ink)}#walkers .people .bare{fill:var(--mist)}#walkers .line,#walkers .open{fill:none}#walkers .people .fold{fill:none;stroke:var(--mist);stroke-width:1.2}#walkers .line{stroke-width:2.2}#walkers .thin{fill:none;stroke-width:1.1}
+@media(max-width:1000px){.gather{height:780px;padding-bottom:160px}.gather-text{width:min(480px,100% - 48px)}}
 /* article */
 .article-head{display:grid;grid-template-columns:1fr 480px;gap:64px;align-items:center;padding:64px 0}.article-head>div{display:grid;gap:24px;justify-items:start}.article-head img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
 .back{padding:0}.back svg{transform:rotate(180deg)}.back:hover svg{transform:rotate(180deg) translateX(4px)}

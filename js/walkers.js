@@ -1,4 +1,4 @@
-// Homepage hero: people walk in from the edges, each leaving a coloured crayon line behind them.
+// Homepage hero: people walk along a street, each with a coloured shadow that falls away from the sun.
 (() => {
   const svg = document.querySelector('#walkers');
   if (!svg) return;
@@ -51,17 +51,19 @@
       '<path d="M-2.6-74C-4-64-1-56 6-50C9-47.6 13-47.4 14.6-49.4C15-52 12-53.6 10-55C5-59 2.6-64 2.6-73"/>',
   };
 
-  // Where each person comes from and stops: [figure, colour, path on wide screens, path on narrow screens]
+  // [figure, shadow colour, lane]. Lane 0 is the far side and walks right, lane 1 is the near side and walks left.
   const PEOPLE = [
-    ['motherBaby', 'coral', 'M-500 250C-260 420-20 440 130 380C230 340 282 290 296 214', 'M-420 60C-200 260 20 300 78 158'],
-    ['conicalHat', 'green', 'M330-420C330-120 380 150 548 180', 'M150-360C120-60 130 190 190 250'],
-    ['shoulders', 'blue', 'M1330-420C1330-80 1200 170 908 186', 'M640-60C560 130 420 270 318 166'],
-    ['wheelchair', 'violet', 'M1960 60C1700 60 1560 330 1400 350C1280 364 1206 330 1176 262', null],
-    ['headscarf', 'green', 'M1960 420C1700 640 1420 700 1270 640C1190 606 1160 570 1158 506', 'M700 700C560 1000 350 960 316 806'],
-    ['cane', 'coral', 'M1420 1240C1440 900 1250 690 898 742', 'M330 1320C390 1080 330 900 204 912'],
-    ['backpack', 'violet', 'M-60 1240C-40 960 240 700 540 740', null],
-    ['crutch', 'blue', 'M-500 800C-220 560 150 700 226 600C262 552 266 520 268 484', 'M-420 1000C-200 760 40 960 80 806'],
+    ['motherBaby', 'coral', 0], ['backpack', 'blue', 0], ['cane', 'violet', 0], ['conicalHat', 'green', 0],
+    ['shoulders', 'blue', 1], ['wheelchair', 'violet', 1], ['headscarf', 'green', 1], ['crutch', 'coral', 1],
   ];
+  const NARROW_SKIPS = ['backpack', 'wheelchair'];
+
+  // Heights are in drawing units; `sun` is the x the shadows lean away from
+  const STREET = {
+    wide: { ground: 650, middle: 716, lanes: [688, 744], scale: 1.2, speed: 52, sun: 720 },
+    narrow: { ground: 640, middle: 688, lanes: [666, 712], scale: .8, speed: 34, sun: 195 },
+  };
+
   // Faint line drawing behind the people: sun, clouds, a hospital and a city street
   const scene = (small) => {
     let seed = 11;
@@ -85,78 +87,82 @@
       sun: 'M0-34C20-35 35-19 34 1C34 21 18 35-1 34C-21 34-35 18-34-1C-34-20-19-34 1-34' + [...Array(12)].map((_, i) => { const a = i * Math.PI / 6, k = 54 + (i % 2) * 9; return line(Math.cos(a) * 43, Math.sin(a) * 43, Math.cos(a) * k, Math.sin(a) * k, .9); }).join(''),
     };
     const put = small
-      ? [['sun', 252, 92, .56], ['cloud', 20, 34, .9], ['cloud', 318, 52, .8], ['tower', -14, 790, .42], ['tubes', 22, 790, .6], ['palm', 104, 790, .7], ['hospital', 150, 790, .55], ['tree', 262, 790, .8], ['slab', 284, 790, .55], ['stepped', 332, 790, .55], ['tower', 372, 790, .45]]
-      : [['sun', 728, 112, 1.15], ['cloud', 62, 122, 1.5], ['cloud', 1318, 128, 1.4], ['cloud', 1030, 66, .9], ['cloud', -260, 190, 1.4], ['cloud', 1610, 210, 1.4],
-        ['tower', -420, 650, 1], ['tubes', -340, 650, 1.1], ['slab', -210, 650, 1.1], ['palm', -108, 650, 1.1], ['stepped', -70, 650, 1.1], ['tower', 8, 650, 1.05], ['hospital', 118, 650, 1.2], ['van', 326, 650, 1], ['tree', 402, 650, 1.1], ['house', 436, 650, 1.05], ['palm', 512, 650, .95], ['house', 566, 650, .9], ['tree', 640, 650, .9], ['tree', 668, 650, .7], ['house', 700, 650, 1], ['tree', 782, 650, 1], ['house', 812, 650, .95], ['palm', 886, 650, 1], ['house', 930, 650, 1.05], ['tree', 1010, 650, 1.1],
-        ['tubes', 1050, 650, 1.15], ['slab', 1180, 650, 1.15], ['palm', 1286, 650, 1.1], ['stepped', 1326, 650, 1.15], ['tower', 1408, 650, 1], ['tubes', 1480, 650, 1.1], ['slab', 1600, 650, 1], ['tree', 1700, 650, 1.2], ['tower', 1730, 650, 1.1]];
-    const y = small ? 790 : 650, ground = small ? [[-300, 60], [74, 380], [392, 700]] : [[-560, 96], [112, 700], [716, 1300], [1312, 2000]];
-    return ground.map(([a, b]) => `<path stroke-width="1.5" d="${line(a, y, b, y, 1)}"/>`).join('') + put.map(([k, x, b, s]) => `<path transform="translate(${x} ${b}) scale(${s})" stroke-width="${n(1.5 / s)}" d="${art[k]}"/>`).join('');
+      ? [['sun', 195, 62, .6], ['cloud', 20, 34, .9], ['cloud', 306, 70, .8], ['tower', -14, STREET.narrow.ground, .42], ['tubes', 22, STREET.narrow.ground, .6], ['palm', 104, STREET.narrow.ground, .7], ['hospital', 150, STREET.narrow.ground, .55], ['tree', 262, STREET.narrow.ground, .8], ['slab', 284, STREET.narrow.ground, .55], ['stepped', 332, STREET.narrow.ground, .55], ['tower', 372, STREET.narrow.ground, .45]]
+      : [['sun', 720, 104, 1.1], ['cloud', 62, 122, 1.5], ['cloud', 1318, 128, 1.4], ['cloud', 1030, 66, .9], ['cloud', -260, 190, 1.4], ['cloud', 1610, 210, 1.4],
+        ['tower', -420, STREET.wide.ground, 1], ['tubes', -340, STREET.wide.ground, 1.1], ['slab', -210, STREET.wide.ground, 1.1], ['palm', -108, STREET.wide.ground, 1.1], ['stepped', -70, STREET.wide.ground, 1.1], ['tower', 8, STREET.wide.ground, 1.05], ['hospital', 118, STREET.wide.ground, 1.2], ['van', 326, STREET.wide.ground, 1], ['tree', 402, STREET.wide.ground, 1.1], ['house', 436, STREET.wide.ground, 1.05], ['palm', 512, STREET.wide.ground, .95], ['house', 566, STREET.wide.ground, .9], ['tree', 640, STREET.wide.ground, .9], ['tree', 668, STREET.wide.ground, .7], ['house', 700, STREET.wide.ground, 1], ['tree', 782, STREET.wide.ground, 1], ['house', 812, STREET.wide.ground, .95], ['palm', 886, STREET.wide.ground, 1], ['house', 930, STREET.wide.ground, 1.05], ['tree', 1010, STREET.wide.ground, 1.1],
+        ['tubes', 1050, STREET.wide.ground, 1.15], ['slab', 1180, STREET.wide.ground, 1.15], ['palm', 1286, STREET.wide.ground, 1.1], ['stepped', 1326, STREET.wide.ground, 1.15], ['tower', 1408, STREET.wide.ground, 1], ['tubes', 1480, STREET.wide.ground, 1.1], ['slab', 1600, STREET.wide.ground, 1], ['tree', 1700, STREET.wide.ground, 1.2], ['tower', 1730, STREET.wide.ground, 1.1]];
+    const y = small ? STREET.narrow.ground : STREET.wide.ground, ends = small ? [-300, 700] : [-700, 2140];
+    const ground = [[ends[0], ends[1], y]];
+    for (let x = ends[0]; x < ends[1]; x += small ? 58 : 96) ground.push([x, x + (small ? 26 : 44), small ? STREET.narrow.middle : STREET.wide.middle]);
+    return ground.map(([a, b, h]) => `<path stroke-width="1.5" d="${line(a, h, b, h, 1)}"/>`).join('') + put.map(([k, x, b, s]) => `<path class="${k}" transform="translate(${x} ${b}) scale(${s})" stroke-width="${n(1.5 / s)}" d="${art[k]}"/>`).join('');
   };
 
-  const SPEED = { wide: 330, narrow: 240 }; // units per second, figures walk at one pace
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, narrow = matchMedia('(max-width:1000px)');
 
   const COLORS = ['coral', 'violet', 'blue', 'green'];
-  svg.innerHTML = '<defs>' + COLORS.map((c) => `<pattern id="wax-${c}" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="var(--${c})"/><image href="assets/wax-grain.png" width="160" height="160"/></pattern><pattern id="dust-${c}" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="var(--${c})"/><image href="assets/wax-dust.png" width="160" height="160"/></pattern>`).join('') + '</defs><g class="scene"></g><g></g><g class="people"></g>';
-  const [sceneLayer, trailLayer, peopleLayer] = svg.querySelectorAll(':scope>g');
-  const add = (parent, name, attrs, html) => { const n = document.createElementNS(NS, name); for (const k in attrs) n.setAttribute(k, attrs[k]); if (html) n.innerHTML = html; parent.append(n); return n; };
+  svg.innerHTML = '<defs>' + COLORS.map((c) => `<pattern id="wax-${c}" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" fill="var(--${c})"/><image href="assets/wax-grain.png" width="160" height="160"/></pattern>`).join('') + '</defs><g class="scene"></g><g class="shadows"></g><g class="people"></g>';
+  const [sceneLayer, shadowLayer, peopleLayer] = svg.querySelectorAll(':scope>g');
+  const add = (parent, attrs, html) => { const n = document.createElementNS(NS, 'g'); for (const k in attrs) n.setAttribute(k, attrs[k]); n.innerHTML = html; parent.append(n); return n; };
 
-  let people = [], frame, began;
-  const place = (p, len) => {
-    const pt = p.path.getPointAtLength(len), done = len >= p.length;
-    const near = p.path.getPointAtLength(Math.max(0, len - 20)), flat = Math.abs(pt.x - near.x) / 20;
-    const shown = Math.max(0, len - (12 + 20 * flat) * p.scale);
-    p.lines.forEach((l) => l.setAttribute('stroke-dasharray', `${shown} ${p.length + 99}`));
-    const ahead = p.path.getPointAtLength(Math.min(p.length, len + 6)), back = p.path.getPointAtLength(Math.max(0, len - 6));
-    const dx = ahead.x - back.x;
-    if (Math.abs(dx) > 3) p.side = Math.sign(dx);
-    if (done) p.side = pt.x < p.middle ? 1 : -1; // everyone ends up facing the words
-    const step = len / (p.scale * 9), swing = done ? 0 : 1, bob = swing * Math.abs(Math.sin(step)) * 2.4;
-    p.node.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - bob).toFixed(1)}) scale(${p.side * p.scale} ${p.scale})`);
-    const turn = (list, a) => list.forEach((n) => n.setAttribute('transform', `rotate(${a.toFixed(1)})`));
-    const s = Math.sin(step);
-    turn(p.a, swing ? s * 24 : -7); turn(p.b, swing ? -s * 24 : 7);
-    turn(p.armA, swing ? -s * 20 : 5); turn(p.armB, swing ? s * 20 : -6);
-    turn(p.cane, swing ? s * 7 : 0); turn(p.push, swing ? s * 14 : 0); turn(p.stiff, swing ? s * 10 : 4);
-    turn(p.wheels, (len / (19 * p.scale)) * 57.3);
+  let people = [], clouds = [], clock = 0, street, half, frame, last, walked = 0;
+  const measure = () => {
+    const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number), scale = Math.min(svg.clientWidth / w, svg.clientHeight / h) || 1;
+    half = Math.max(w, svg.clientWidth / scale) / 2 + 90 * street.scale; // people turn up just outside the visible edges
   };
+  const place = (p) => {
+    const span = half * 2, side = p.lane ? -1 : 1, s = street.scale;
+    const x = street.sun - half + (((p.slot * span + side * walked) % span) + span) % span, y = street.lanes[p.lane];
+    const step = walked / (s * 9) + p.slot * 9, swing = Math.sin(step), bob = p.wheels.length ? 0 : Math.abs(swing) * 1.8 * s;
+    const lean = (x - street.sun) / half * 1.1;
+    p.body.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - bob).toFixed(1)}) scale(${side * s} ${s})`);
+    p.shadow.setAttribute('transform', `matrix(${side * s} 0 ${(-lean * s).toFixed(3)} ${-.42 * s} ${x.toFixed(1)} ${y})`);
+    const turn = (list, a) => list.forEach((n) => n.setAttribute('transform', `rotate(${a.toFixed(1)})`));
+    turn(p.a, swing * 22); turn(p.b, -swing * 22); turn(p.armA, -swing * 18); turn(p.armB, swing * 18);
+    turn(p.cane, swing * 7); turn(p.push, swing * 14); turn(p.stiff, swing * 9);
+    turn(p.wheels, (walked / (19 * s)) * 57.3);
+  };
+  const drift = (c, i) => { // clouds float to the right, each at its own pace, and come back on the other side
+    const span = half * 2 + 160, x = street.sun - span / 2 + (((c.x - street.sun + span / 2 + clock * c.pace) % span) + span) % span;
+    c.node.setAttribute('transform', `translate(${x.toFixed(1)} ${(c.y + Math.sin(clock * .7 + i * 1.9) * 5 * c.size).toFixed(1)}) scale(${c.size})`);
+  };
+  const draw = () => { people.forEach(place); clouds.forEach(drift); };
   const build = () => {
     const small = narrow.matches;
-    svg.setAttribute('viewBox', small ? '0 0 390 960' : '0 0 1440 800');
-    trailLayer.innerHTML = peopleLayer.innerHTML = '';
+    street = small ? STREET.narrow : STREET.wide;
+    svg.setAttribute('viewBox', small ? '0 0 390 780' : '0 0 1440 800');
+    shadowLayer.innerHTML = peopleLayer.innerHTML = '';
     sceneLayer.innerHTML = scene(small);
-    sceneLayer.querySelectorAll('path').forEach((n, i) => { n.setAttribute('pathLength', 1); n.style.transitionDelay = `${i * 45}ms`; });
-    people = PEOPLE.filter((p) => !small || p[3]).map(([fig, color, wide, tight], i) => {
-      const d = small ? tight : wide, w = small ? 7 : 11;
-      const dust = add(trailLayer, 'path', { d, stroke: `url(#dust-${color})`, 'stroke-width': w + 3 }), path = add(trailLayer, 'path', { d, stroke: `url(#wax-${color})`, 'stroke-width': w });
-      const node = add(peopleLayer, 'g', {}, FIGURES[fig]), all = (q) => [...node.querySelectorAll(q)];
-      const p = { path, node, lines: [dust, path], length: path.getTotalLength(), scale: small ? .78 : 1.2, side: 1, middle: small ? 195 : 720, delay: i * 260,
+    sceneLayer.querySelectorAll('path').forEach((n, i) => { n.setAttribute('pathLength', 1); n.style.transitionDelay = `${Math.min(i, 40) * 35}ms`; });
+    clouds = [...sceneLayer.querySelectorAll('.cloud')].map((node, i) => {
+      const [x, y, size] = node.getAttribute('transform').match(/-?[\d.]+/g).map(Number);
+      return { node, x, y, size, pace: (small ? 7 : 13) + (i % 3) * (small ? 3 : 6) };
+    });
+    const cast = PEOPLE.filter(([f]) => !small || !NARROW_SKIPS.includes(f));
+    people = cast.map(([fig, color, lane], i) => {
+      const mates = cast.filter((c) => c[2] === lane), body = add(peopleLayer, {}, FIGURES[fig]), shadow = add(shadowLayer, { style: `--wax:url(#wax-${color})` }, FIGURES[fig]);
+      const all = (q) => [body, shadow].flatMap((n) => [...n.querySelectorAll(q)]);
+      return { body, shadow, lane, slot: (mates.indexOf(cast[i]) + (lane ? .62 : .12)) / mates.length,
         a: all('.leg.a:not(.stiff)'), b: all('.leg.b'), armA: all('.arm.a'), armB: all('.arm.b'), cane: all('.arm.c'), push: all('.push'), stiff: all('.stiff'), wheels: all('.wheel') };
-      p.time = p.length / (small ? SPEED.narrow : SPEED.wide) * 1000;
-      return p;
     });
+    measure();
+    draw();
   };
-  const show = (now) => {
-    began ??= now;
-    let busy = false;
-    people.forEach((p) => {
-      const t = Math.min(1, Math.max(0, (now - began - p.delay) / p.time));
-      if (t < 1) busy = true;
-      place(p, t >= 1 ? p.length : p.length * (1 - (1 - t) ** 1.5));
-    });
-    frame = busy ? requestAnimationFrame(show) : 0;
+  const walk = (now) => {
+    const dt = Math.min(now - (last ?? now), 60) / 1000;
+    clock += dt;
+    walked += dt * street.speed;
+    last = now;
+    draw();
+    frame = requestAnimationFrame(walk);
   };
-  const finish = () => { cancelAnimationFrame(frame); people.forEach((p) => place(p, p.length)); };
-  const reset = () => { cancelAnimationFrame(frame); began = undefined; people.forEach((p) => place(p, 0)); };
 
   build();
-  if (calm) { finish(); svg.classList.add('drawn'); } else {
-    reset();
-    let away = true; // play each time the section comes back into view after leaving it completely
-    new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) { away = true; reset(); svg.classList.remove('drawn'); }
-      else if (away && e.intersectionRatio >= .3) { away = false; svg.classList.add('drawn'); frame = requestAnimationFrame(show); }
-    }, { threshold: [0, .3] }).observe(svg);
-  }
-  narrow.addEventListener('change', () => { build(); finish(); svg.classList.add('drawn'); });
+  new ResizeObserver(() => { measure(); draw(); }).observe(svg);
+  narrow.addEventListener('change', build);
+  if (calm) svg.classList.add('drawn');
+  else new IntersectionObserver(([e]) => { // only move while on screen
+    cancelAnimationFrame(frame);
+    last = undefined;
+    if (e.isIntersecting) { svg.classList.add('drawn'); frame = requestAnimationFrame(walk); }
+  }).observe(svg);
 })();
