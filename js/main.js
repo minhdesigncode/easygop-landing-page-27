@@ -15,6 +15,18 @@ const onScroll = () => header.classList.toggle('scrolled', scrollY > 4);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+// Timeline: play once when it comes into view
+const timeline = $('.milestones');
+if (timeline) {
+  const seen = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    seen.disconnect();
+    timeline.classList.add('in');
+    setTimeout(() => timeline.classList.add('done'), 2700);
+  }, { rootMargin: '0px 0px -30% 0px' });
+  seen.observe(timeline.querySelector('ol'));
+}
+
 // Homepage only: map and partner logos
 if ($('#map')) {
 // Coverage. `box` and `boxSmall` are where the figures card sits on the map (map units), desktop and mobile.
