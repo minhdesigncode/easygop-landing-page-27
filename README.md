@@ -6,4 +6,4 @@ Open `index.html`, or run `python3 -m http.server` and go to http://localhost:80
 
 Hospital counts stay off the page until they are confirmed. Add them in `js/main.js`, in `COUNTRIES`.
 
-Fonts: Wix Madefor Display and Inter (SIL Open Font License). Map geography: Natural Earth (public domain).
+Font: Wix Madefor Display (SIL Open Font License). Map geography: Natural Earth (public domain).
