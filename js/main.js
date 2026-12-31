@@ -9,6 +9,8 @@ menu.addEventListener('click', () => {
   menu.textContent = open ? 'Close' : 'Menu';
 });
 
+// Homepage only: map and partner logos
+if ($('#map')) {
 // Coverage. Set `hospitals` to a number once it is confirmed; it then shows in the list and the popup.
 const COUNTRIES = [
   { id: 'i', name: 'Indonesia', since: 2025, color: 'var(--green)', hospitals: null, programs: 'Means testing, copayment support',
@@ -72,3 +74,4 @@ pause.addEventListener('click', () => {
   pause.setAttribute('aria-pressed', p);
   pause.textContent = p ? 'Play' : 'Pause';
 });
+}
