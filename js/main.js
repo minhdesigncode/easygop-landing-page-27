@@ -9,15 +9,21 @@ menu.addEventListener('click', () => {
   menu.textContent = open ? 'Close' : 'Menu';
 });
 
+// Header shadow once the page is scrolled
+const header = $('.site-header');
+const onScroll = () => header.classList.toggle('scrolled', scrollY > 4);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
 // Homepage only: map and partner logos
 if ($('#map')) {
-// Coverage. Set `hospitals` to a number once it is confirmed; it then shows in the list and the popup.
+// Coverage. `box` and `boxSmall` are where the figures card sits on the map (map units), desktop and mobile.
 const COUNTRIES = [
-  { id: 'i', name: 'Indonesia', since: 2025, color: 'var(--green)', hospitals: null, programs: 'Means testing, copayment support',
+  { id: 'i', name: 'Indonesia', since: 2025, color: 'var(--green)', hospitals: 148, box: [770, 240], boxSmall: [560, 50], programs: 'Means testing, copayment support',
     cities: [['Jakarta', 298, 684, -44, 54], ['Semarang', 382, 703, -46, -18], ['Surabaya', 437, 709, 6, -22]] },
-  { id: 'p', name: 'Philippines', since: 2024, color: 'var(--blue)', hospitals: null, programs: 'Means testing',
+  { id: 'p', name: 'Philippines', since: 2024, color: 'var(--blue)', hospitals: 259, box: [790, 60], boxSmall: [0, 30], programs: 'Means testing',
     cities: [['Manila', 632, 193, -84, 6], ['Cebu', 701, 294, 40, 6], ['Davao', 741, 371, 22, 6]] },
-  { id: 'v', name: 'Vietnam', since: 2024, color: 'var(--coral)', hospitals: null, programs: 'Means testing',
+  { id: 'v', name: 'Vietnam', since: 2024, color: 'var(--coral)', hospitals: 46, box: [530, 110], boxSmall: [400, 40], programs: 'Means testing',
     cities: [['Hanoi', 274, 41, 34, 6], ['Da Nang', 330, 158, 34, 6], ['Ho Chi Minh City', 294, 283, 56, 24]] },
 ];
 // Dot grid built from Natural Earth geography (public domain): v, i, p = active countries, n = neighbours
@@ -43,7 +49,7 @@ for (const c of COUNTRIES) {
   c.btn = document.createElement('button');
   c.btn.type = 'button';
   c.btn.style.setProperty('--c', c.color);
-  c.btn.innerHTML = `<i aria-hidden="true"></i>${c.name}<small>${c.hospitals ? `${c.hospitals} hospitals` : `Since ${c.since}`}</small>`;
+  c.btn.innerHTML = `<i aria-hidden="true"></i>${c.name}<small><span class="sr">, </span>${c.hospitals}<span class="sr"> hospitals</span></small>`;
   c.btn.addEventListener('mouseenter', () => select(c));
   c.btn.addEventListener('click', () => select(c));
   list.append(c.btn);
@@ -51,6 +57,14 @@ for (const c of COUNTRIES) {
 const pins = el('g', { 'pointer-events': 'none' }, map);
 const pin = (t, x, y, dx, dy) => { el('circle', { cx: x, cy: y, r: 7, class: 'pin' }, pins); el('text', { x: x + dx, y: y + dy }, pins).textContent = t; };
 let active;
+// Move the card next to the active country and keep it inside the map
+const small = matchMedia('(max-width:1000px)');
+function place() {
+  const k = map.clientWidth / 1118, [x, y] = small.matches ? active.boxSmall : active.box;
+  const left = Math.max(0, Math.min(x * k, map.clientWidth - popup.offsetWidth));
+  popup.style.transform = `translate(${left}px, ${y * k}px)`;
+}
+addEventListener('resize', () => active && place());
 function select(c) {
   if (c === active) return;
   active = c;
@@ -58,7 +72,8 @@ function select(c) {
   pins.replaceChildren();
   pin('Singapore HQ', 226, 506, 6, -20);
   c.cities.forEach((a) => pin(...a));
-  popup.innerHTML = `<p class="label">Active since ${c.since}</p><h3>${c.hospitals ? `${c.hospitals} hospitals` : c.name}</h3><p>${c.programs}</p><p>${c.cities.map((a) => a[0]).join(', ')}</p>`;
+  popup.innerHTML = `<p class="label">${c.name}, since ${c.since}</p><h3>${c.hospitals} hospitals</h3><p>${c.programs}</p><p>${c.cities.map((a) => a[0]).join(', ')}</p>`;
+  place();
 }
 select(COUNTRIES[0]);
 
