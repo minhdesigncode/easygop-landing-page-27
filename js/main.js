@@ -15,6 +15,10 @@ const onScroll = () => header.classList.toggle('scrolled', scrollY > 4);
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
+// Values mosaic: reveal the tiles once
+const mosaic = $('#mosaic');
+if (mosaic) new IntersectionObserver(([e], o) => { if (e.isIntersecting) { mosaic.classList.add('in'); o.disconnect(); } }, { threshold: 0.15 }).observe(mosaic);
+
 // Timeline: play once when it comes into view
 const timeline = $('.milestones');
 if (timeline) {
@@ -27,7 +31,7 @@ if (timeline) {
   seen.observe(timeline.querySelector('ol'));
 }
 
-// Hero tiles: turn the four values once as a hint, then respond to hover, or to taps on touch screens
+// Hero tiles: turn a few tiles once as a hint, then respond to hover, or to taps on touch screens
 const kv = $('#kv');
 if (kv) {
   const values = [...kv.querySelectorAll('[data-value]')];
@@ -39,7 +43,7 @@ if (kv) {
       if (!e.isIntersecting) return;
       hint.disconnect();
       values.forEach((t, i) => {
-        timers.push(setTimeout(() => t.classList.add('on'), 900 + i * 700), setTimeout(() => t.classList.remove('on'), 3000 + i * 700));
+        timers.push(setTimeout(() => t.classList.add('on'), 900 + i * 550), setTimeout(() => t.classList.remove('on'), 2900 + i * 550));
       });
     }, { threshold: 0.4 });
     hint.observe(kv);
