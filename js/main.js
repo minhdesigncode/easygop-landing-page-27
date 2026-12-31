@@ -27,7 +27,7 @@ if (timeline) {
   seen.observe(timeline.querySelector('ol'));
 }
 
-// Values tiles on About: flip by themselves in turn while on screen. Mouse over holds them; a tap holds the tapped tile for a while.
+// Keyword tiles: flip by themselves in turn while on screen. Mouse over holds them; a tap holds the tapped tile for a while.
 const kv = $('#kv');
 if (kv) {
   const tiles = [...kv.querySelectorAll('.tile')];
