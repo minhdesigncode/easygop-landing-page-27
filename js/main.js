@@ -27,6 +27,33 @@ if (timeline) {
   seen.observe(timeline.querySelector('ol'));
 }
 
+// Hero tiles: turn the four values once as a hint, then respond to hover, or to taps on touch screens
+const kv = $('#kv');
+if (kv) {
+  const values = [...kv.querySelectorAll('[data-value]')];
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let timers = [];
+  const stopHint = () => { timers.forEach(clearTimeout); timers = []; values.forEach((t) => t.classList.remove('on')); };
+  if (!calm) {
+    const hint = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      hint.disconnect();
+      values.forEach((t, i) => {
+        timers.push(setTimeout(() => t.classList.add('on'), 900 + i * 700), setTimeout(() => t.classList.remove('on'), 3000 + i * 700));
+      });
+    }, { threshold: 0.4 });
+    hint.observe(kv);
+  }
+  kv.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && stopHint());
+  kv.addEventListener('click', (e) => {
+    const t = e.target.closest('.tile');
+    if (!t || matchMedia('(hover:hover)').matches) return;
+    const was = t.classList.contains('on');
+    stopHint();
+    t.classList.toggle('on', !was);
+  });
+}
+
 // Homepage only: map and partner logos
 if ($('#map')) {
 // Coverage. `box` and `boxSmall` are where the figures card sits on the map (map units), desktop and mobile.
